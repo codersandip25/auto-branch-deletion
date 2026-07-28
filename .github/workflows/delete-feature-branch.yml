@@ -1,0 +1,44 @@
+name: Delete Feature Branch After Merge
+
+on:
+  pull_request:
+    types:
+      - closed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  delete-branch:
+    if: >
+      github.event.pull_request.merged == true &&
+      (
+        github.event.pull_request.base.ref == 'main' ||
+        github.event.pull_request.base.ref == 'test'
+      ) &&
+      (
+        startsWith(github.event.pull_request.head.ref, 'feat/') ||
+        startsWith(github.event.pull_request.head.ref, 'feature/')
+      )
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Delete merged branch
+        id: delete
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          gh api \
+            -X DELETE \
+            repos/${{ github.repository }}/git/refs/heads/$BRANCH
+
+      - name: Comment on PR
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} \
+            --body "🧹 This feature branch (\`${{ github.event.pull_request.head.ref }}\`) has been automatically deleted after the PR was merged into \`${{ github.event.pull_request.base.ref }}\`."
