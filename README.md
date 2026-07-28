@@ -1,5 +1,7 @@
 # Auto Branch Deletion Workflow
 
+Updated at 28 July 2026 16:19
+
 A lightweight, automated GitHub Actions workflow that automatically cleans up merged feature branches and posts a confirmation comment on the Pull Request.
 
 Keep your repository clean and clutter-free without manual intervention.
