@@ -41,4 +41,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh pr comment ${{ github.event.pull_request.number }} \
+            --repo ${{ github.repository }} \
             --body "🧹 This feature branch (\`${{ github.event.pull_request.head.ref }}\`) has been automatically deleted after the PR was merged into \`${{ github.event.pull_request.base.ref }}\`."
